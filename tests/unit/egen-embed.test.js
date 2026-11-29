@@ -52,7 +52,13 @@ describe("déclaration egen-config.json (gabarit)", () => {
   })
 
   it("droits d'iframe demandés, sans navigation du parent", () => {
-    expect(rendered.iframe.sandbox).toEqual(["allow-downloads", "allow-modals", "allow-pointer-lock", "allow-popups-to-escape-sandbox"])
+    expect(rendered.iframe.sandbox).toEqual([
+      "allow-downloads",
+      "allow-modals",
+      "allow-pointer-lock",
+      "allow-popups-to-escape-sandbox",
+      "allow-same-origin",
+    ])
     expect(rendered.iframe.allow).toEqual(["autoplay", "clipboard-read", "clipboard-write", "fullscreen", "microphone"])
     expect(rendered.iframe.sandbox).not.toContain("allow-top-navigation")
   })

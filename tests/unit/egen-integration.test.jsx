@@ -1,3 +1,4 @@
+import { bindNavigation } from "@egen-civitas/esm-embed-client"
 import { act, render } from "@testing-library/react"
 import React, { useState } from "react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
@@ -13,7 +14,7 @@ const flush = () => act(async () => { await new Promise((r) => setTimeout(r, 0))
 function fakeClient({ connected = true, granted = ["locale", "navigation"] } = {}) {
   let goto
   let localeChange
-  return {
+  const client = {
     connected,
     has: (cap) => granted.includes(cap),
     close: vi.fn(),
@@ -22,10 +23,13 @@ function fakeClient({ connected = true, granted = ["locale", "navigation"] } = {
       report: vi.fn(async () => undefined),
       onGoto: vi.fn(async (cb) => ((goto = cb), () => undefined)),
       notFound: vi.fn(async () => undefined),
+      // Le vrai `navigation.bind` du SDK, sur un hôte factice : on teste l'adaptateur de l'app ET la logique du SDK.
+      bind: (adapter) => bindNavigation(client, adapter),
     },
     goto: (path) => goto({ path, seq: 1 }),
     changeLocale: (l) => localeChange(l),
   }
+  return client
 }
 
 let currentMode
@@ -92,7 +96,7 @@ describe("EgenIntegration", () => {
     expect(client.navigation.report).toHaveBeenNthCalledWith(1, "/", { replace: true })
     act(() => setModeFromOutside(ViewMode.CREATE))
     await flush()
-    expect(client.navigation.report).toHaveBeenNthCalledWith(2, "/create", {})
+    expect(client.navigation.report).toHaveBeenNthCalledWith(2, "/create", undefined)
   })
 
   it("entrée par lien (#/wallet) : la vue s'ouvre et le Core en est informé", async () => {
