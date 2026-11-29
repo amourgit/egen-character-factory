@@ -1,17 +1,37 @@
 {
   "manifestVersion": 1,
-  "name": "@civitas/esm-character-app",
+  "name": "character-factory",
   "version": "1.0.0",
-  "title": "EGEN Character Factory",
+  "title": "Character Studio",
   "url": "__CHARACTER_PUBLIC_URL__",
-  "route": "character",
+  "route": "character-factory",
   "technology": "react",
-  "navigation": { "mode": "none" },
-  "placement": { "rail": "left", "group": "Conception", "icon": "UserRound" },
-  "capabilities": { "locale": {} },
+  "navigation": {
+    "mode": "hash"
+  },
+  "placement": {
+    "rail": "left",
+    "group": "Conception",
+    "icon": "Drama"
+  },
+  "capabilities": {
+    "locale": {},
+    "navigation": {}
+  },
   "iframe": {
-    "sandbox": ["allow-downloads", "allow-modals", "allow-popups-to-escape-sandbox"],
-    "allow": ["clipboard-read", "clipboard-write", "fullscreen"]
+    "sandbox": [
+      "allow-downloads",
+      "allow-modals",
+      "allow-pointer-lock",
+      "allow-popups-to-escape-sandbox"
+    ],
+    "allow": [
+      "autoplay",
+      "clipboard-read",
+      "clipboard-write",
+      "fullscreen",
+      "microphone"
+    ]
   },
   "config": {}
 }
