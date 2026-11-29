@@ -31,11 +31,25 @@ export function viewModeToPath(mode) {
   return PATH_BY_MODE[mode] ?? "/"
 }
 
+/** Chemin normalisé (sans requête, hash ni barre finale) ou `null` si ce n'est pas un chemin interne. */
+function cleanPath(path) {
+  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null
+  return path.split(/[?#]/)[0].replace(/(.)\/+$/, "$1")
+}
+
+/**
+ * Le chemin correspond-il à une vue de l'app (ouvrable par lien ou non) ? Un chemin interne qui n'en désigne aucune
+ * est une page INTROUVABLE : l'app ne montre pas sa propre 404, elle la délègue au Core (`navigation.notFound`).
+ */
+export function isKnownPath(path) {
+  const clean = cleanPath(path)
+  return clean !== null && clean in MODE_BY_PATH
+}
+
 /** Chemin (avec requête ou hash éventuels) → vue ouvrable par lien, sinon `null`. */
 export function pathToViewMode(path) {
-  if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//") || path.includes("\\")) return null
-  const clean = path.split(/[?#]/)[0].replace(/(.)\/+$/, "$1")
-  const mode = MODE_BY_PATH[clean]
+  const clean = cleanPath(path)
+  const mode = clean === null ? undefined : MODE_BY_PATH[clean]
   return mode && DEEP_LINKABLE.includes(mode) ? mode : null
 }
 

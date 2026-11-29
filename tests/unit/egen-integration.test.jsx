@@ -21,6 +21,7 @@ function fakeClient({ connected = true, granted = ["locale", "navigation"] } = {
     navigation: {
       report: vi.fn(async () => undefined),
       onGoto: vi.fn(async (cb) => ((goto = cb), () => undefined)),
+      notFound: vi.fn(async () => undefined),
     },
     goto: (path) => goto({ path, seq: 1 }),
     changeLocale: (l) => localeChange(l),
@@ -124,6 +125,36 @@ describe("EgenIntegration", () => {
     act(() => client.goto("https://evil.example"))
     await flush()
     expect(currentMode).toBe(ViewMode.CLAIM)
+  })
+
+  it("page introuvable à l'entrée (#/inconnu) : pas de 404 locale, le Core est sollicité, la vue reste l'accueil", async () => {
+    window.location.hash = "#/inconnu"
+    const client = fakeClient()
+    render(<Harness connect={async () => client} />)
+    await flush()
+    expect(client.navigation.notFound).toHaveBeenCalledWith("/inconnu")
+    expect(currentMode).toBe(ViewMode.LANDING)
+  })
+
+  it("goto vers un chemin inconnu : délégué au Core ; vers une vue connue sans personnage : ignoré en silence", async () => {
+    const client = fakeClient()
+    render(<Harness connect={async () => client} />)
+    await flush()
+    act(() => client.goto("/n-existe-pas"))
+    await flush()
+    expect(client.navigation.notFound).toHaveBeenCalledWith("/n-existe-pas")
+    act(() => client.goto("/appearance"))
+    await flush()
+    expect(client.navigation.notFound).toHaveBeenCalledTimes(1) // /appearance existe : ce n'est pas une 404
+    expect(currentMode).toBe(ViewMode.LANDING)
+  })
+
+  it("lien valide : aucune sollicitation du Core pour une 404", async () => {
+    window.location.hash = "#/wallet"
+    const client = fakeClient()
+    render(<Harness connect={async () => client} />)
+    await flush()
+    expect(client.navigation.notFound).not.toHaveBeenCalled()
   })
 
   it("suit la langue du Core (en/ru/zh), sinon garde celle de l'app", async () => {
