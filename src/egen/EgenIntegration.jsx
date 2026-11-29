@@ -3,7 +3,7 @@ import { useContext, useEffect, useRef } from "react"
 import { ViewContext } from "../context/ViewContext"
 import i18n from "../lib/localization/i18n"
 import { resolveLanguage } from "./locale"
-import { hashToPath, pathToViewMode, viewModeToPath } from "./navigation"
+import { hashToPath, isKnownPath, pathToViewMode, viewModeToPath } from "./navigation"
 
 /** Nom de module EGEN (= `name` de /egen-config.json). */
 export const EGEN_MODULE_NAME = "character-factory"
@@ -24,7 +24,9 @@ export async function loadHostOrigins(fetchFn = fetch) {
  * Intégration au Core EGEN via le SDK `esm-embed-client` (protocole v2). Ne rend rien ; sans effet hors iframe.
  * - langue : suit la langue de l'interface du Core ;
  * - navigation partagée (mode `hash`) : annonce la vue courante, ouvre la vue demandée par le Core (retour/avance,
- *   actualisation, lien partagé) ; seules les vues ouvrables sans personnage chargé sont atteignables par lien.
+ *   actualisation, lien partagé) ; seules les vues ouvrables sans personnage chargé sont atteignables par lien ;
+ * - page introuvable : un chemin qui ne désigne AUCUNE vue de l'app n'affiche pas de 404 locale, l'app le signale
+ *   (`navigation.notFound`) et le Core affiche la sienne.
  *
  * `connect` et `fetchFn` sont injectables pour les tests.
  */
@@ -71,8 +73,11 @@ export default function EgenIntegration({ connect = connectToEgen, fetchFn = fet
 
       if (egen.has("navigation")) {
         // Entrée par lien ou actualisation : le Core nous a chargés avec `#/chemin`.
-        const initial = pathToViewMode(hashToPath(window.location.hash))
-        if (initial && initial !== viewModeRef.current) {
+        const initialPath = hashToPath(window.location.hash)
+        const initial = pathToViewMode(initialPath)
+        if (!isKnownPath(initialPath)) {
+          void egen.navigation.notFound(initialPath).catch(() => undefined) // page introuvable : la 404 est celle du Core
+        } else if (initial && initial !== viewModeRef.current) {
           lastPathRef.current = viewModeToPath(initial)
           setViewMode(initial)
           void egen.navigation.report(lastPathRef.current, { replace: true }).catch(() => undefined)
@@ -82,7 +87,10 @@ export default function EgenIntegration({ connect = connectToEgen, fetchFn = fet
         track(
           egen.navigation.onGoto(({ path }) => {
             const mode = pathToViewMode(path)
-            if (!mode) return
+            if (!mode) {
+              if (!isKnownPath(path)) void egen.navigation.notFound(path).catch(() => undefined) // page introuvable
+              return // vue connue mais qui exige un personnage chargé : on reste où l'on est
+            }
             lastPathRef.current = viewModeToPath(mode) // déjà connu du Core : pas d'écho en retour
             setViewMode(mode)
           }),
