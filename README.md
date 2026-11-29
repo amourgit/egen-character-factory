@@ -6,7 +6,7 @@
 
 | Où | Contenu |
 |---|---|
-| `docker/egen-config.json.template`, `docker/16-egen-embed.sh`, `src/egen/` | Déclaration d'intégration (route `character`, navigation `none`), publication au démarrage, client SDK (langue du Core), 16 tests |
+| `docker/egen-config.json.template`, `docker/16-egen-embed.sh`, `src/egen/` | Déclaration d'intégration (`character-factory`, navigation `hash`), publication au démarrage, client SDK (langue et navigation partagée du Core) |
 | `Dockerfile`, `docker-compose.yml`, `nginx.conf.template`, `docker/` | Image de production : build Vite puis nginx statique, non-root, port 8080, santé `GET /health` ; `CHARACTER_FRAME_ANCESTORS` autorise l'iframe du Core (vide = aucun en-tête) |
 | `docs/egen/` | Contrats (`BACKEND-CONTRATS.md`), déploiement (`DEPLOIEMENT.md`), ADR, réforme |
 

@@ -33,23 +33,28 @@ describe("déclaration egen-config.json (gabarit)", () => {
     expect(validateManifest(rendered).ok).toBe(true)
   })
 
-  it("route character, navigation none, rail gauche groupe Conception", () => {
+  it("identité en vigueur dans le Core : nom et route character-factory, rail gauche groupe Conception", () => {
     expect(rendered).toMatchObject({
-      name: "@civitas/esm-character-app",
-      route: "character",
+      name: "character-factory",
+      route: "character-factory",
+      title: "Character Studio",
       technology: "react",
-      navigation: { mode: "none" },
-      placement: { rail: "left", group: "Conception", icon: "UserRound" },
+      placement: { rail: "left", group: "Conception", icon: "Drama" },
     })
   })
 
-  it("ne demande que la langue (moindre privilège : ni navigation, ni notifications, ni événements)", () => {
-    expect(Object.keys(rendered.capabilities)).toEqual(["locale"])
+  it("navigation partagée en mode hash (l'app change de vue par un état, pas par une URL)", () => {
+    expect(rendered.navigation).toEqual({ mode: "hash" })
+  })
+
+  it("ne demande que la langue et la navigation (moindre privilège : ni notifications, ni événements)", () => {
+    expect(Object.keys(rendered.capabilities).sort()).toEqual(["locale", "navigation"])
   })
 
   it("droits d'iframe demandés, sans navigation du parent", () => {
-    expect(rendered.iframe.sandbox).toEqual(["allow-downloads", "allow-modals", "allow-popups-to-escape-sandbox"])
-    expect(rendered.iframe.allow).toEqual(["clipboard-read", "clipboard-write", "fullscreen"])
+    expect(rendered.iframe.sandbox).toEqual(["allow-downloads", "allow-modals", "allow-pointer-lock", "allow-popups-to-escape-sandbox"])
+    expect(rendered.iframe.allow).toEqual(["autoplay", "clipboard-read", "clipboard-write", "fullscreen", "microphone"])
+    expect(rendered.iframe.sandbox).not.toContain("allow-top-navigation")
   })
 })
 
