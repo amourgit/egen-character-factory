@@ -25,6 +25,11 @@ COPY --chown=nginx:nginx --chmod=755 docker/15-egen-frame-ancestors.envsh /docke
 COPY --chown=nginx:nginx docker/egen-config.json.template /etc/egen/egen-config.json.template
 COPY --chown=nginx:nginx --chmod=755 docker/16-egen-embed.sh /docker-entrypoint.d/16-egen-embed.sh
 COPY --from=build --chown=nginx:nginx /app/build /usr/share/nginx/html
+# /usr/share/nginx/html existe déjà dans l'image de base (root) : --chown ne corrige que le contenu copié.
+# 16-egen-embed.sh y écrit egen-config.json / egen-host-origins.json au démarrage → le dossier doit être accessible en écriture par nginx.
+USER root
+RUN chown nginx:nginx /usr/share/nginx/html
+USER nginx
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD wget -qO- http://127.0.0.1:8080/health > /dev/null || exit 1
